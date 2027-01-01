@@ -17,6 +17,10 @@ The second command is for macOS. On other systems, open the HTML file in your br
 
 ## Example result
 
+[Inspect the sample input](data/demo.csv) · [View the seven-day forecast CSV](docs/example-forecast.csv)
+
+The last input date is December 20, 2026. The first output row predicts 46 portions for December 21. The output column is named `predicted_portions` to distinguish estimates from recorded sales.
+
 The bundled 168-day simulation forecasts **441 portions** for December 21–27, 2026. Saturday leads with 96. A kitchen manager could check Saturday staffing and reservations before setting a prep target.
 
 | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
