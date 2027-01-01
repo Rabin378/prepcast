@@ -65,3 +65,30 @@ class ForecastTests(unittest.TestCase):
             self.assertEqual(len(rows), 8)
             self.assertEqual(rows[6], ["2026-12-26", "96"])
             self.assertIn("441 portions forecast", (output / "report.html").read_text(encoding="utf-8"))
+
+    def test_custom_csv(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            sales = root / "sales.csv"
+            days, _ = read_sales(ROOT / "data/demo.csv")
+            sales.write_text("date,portions\n" + "".join(f"{day},12\n" for day in days),
+                             encoding="utf-8-sig")
+            subprocess.run([sys.executable, ROOT / "prepcast.py", sales, "--out", root],
+                           check=True, capture_output=True)
+            html = (root / "report.html").read_text(encoding="utf-8")
+            self.assertIn("84 portions forecast", html)
+            self.assertNotIn("Synthetic demo", html)
+
+    def test_protect_input_from_overwrite(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            original = (ROOT / "data/demo.csv").read_bytes()
+            for filename in ("forecast.csv", "report.html"):
+                with self.subTest(filename=filename):
+                    source = root / filename
+                    source.write_bytes(original)
+                    run = subprocess.run([sys.executable, ROOT / "prepcast.py", source,
+                                          "--out", root], capture_output=True)
+                    self.assertEqual(run.returncode, 2)
+                    self.assertIn(b"protect the input", run.stderr)
+                    self.assertEqual(source.read_bytes(), original)
